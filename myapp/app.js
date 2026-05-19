@@ -1,22 +1,40 @@
 const express = require('express');
 const app = express();
 
-// ルート1：トップページ
-app.get('/', (req, res) => {
-  res.send('トップページです');
-});
+app.use(express.json());
 
-// ルート2：自己紹介ページ
-app.get('/about', (req, res) => {
-  res.send('自己紹介ページです');
-});
+app.post('/api/orders', (req, res) => {
+  const { name, price } = req.body;
 
-// ルート3：現在時刻を返す
-app.get('/time', (req, res) => {
-  const now = new Date().toLocaleString('ja-JP');
-  res.send('現在時刻：' + now);
+  console.log({
+    name,
+    price
+  });
+
+  res.json({
+    message: '注文完了'
+  });
 });
 
 app.listen(3000, () => {
-  console.log('サーバーが起動しました: http://localhost:3000');
+  console.log('サーバー起動');
+});
+app.post('/api/orders', (req, res) => {
+  const { name, price } = req.body;
+
+  console.log({
+    name,
+    price
+  });
+
+  res.json({
+    message: '注文完了'
+  });
+});
+app.get('/api/menus/today', (req, res) => {
+  res.json([
+    {
+      today: '唐揚げ定食'
+    }
+  ]);
 });
