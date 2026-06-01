@@ -1,27 +1,65 @@
 <!DOCTYPE html>
-<html lang="jp">
+<html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>チャットアプリ</title>
 </head>
 <body>
-    <script>
-fetch('/api/orders', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    name: 'カレー',
-    price: 450
-  })
-})
-.then(res => res.json())
-.then(data => {
-  console.log(data);
-});
-</script>
-    
+
+  <h1>チャットアプリ</h1>
+
+  <input type="text" id="username" placeholder="名前">
+  <input type="text" id="text" placeholder="メッセージ">
+  <button id="sendBtn">送信</button>
+
+  <hr>
+
+  <ul id="messageList"></ul>
+
+  <script>
+    async function getMessages() {
+      const response = await fetch('/api/messages');
+      const data = await response.json();
+
+      const list = document.getElementById('messageList');
+      list.innerHTML = '';
+
+      data.forEach(msg => {
+        const li = document.createElement('li');
+        li.textContent = `${msg.username}: ${msg.text}`;
+        list.appendChild(li);
+      });
+    }
+
+    async function sendMessage() {
+      const username = document.getElementById('username').value;
+      const text = document.getElementById('text').value;
+
+      await fetch('/api/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username,
+          text
+        })
+      });
+
+      document.getElementById('text').value = '';
+
+      getMessages();
+    }
+
+    document
+      .getElementById('sendBtn')
+      .addEventListener('click', sendMessage);
+
+    getMessages();
+
+    setInterval(getMessages, 3000);
+  </script>
+
 </body>
 </html>
