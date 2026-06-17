@@ -16,37 +16,34 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
 });
 
-// GET：メッセージ一覧を取得
-app.get('/api/messages', async (req, res) => {
+app.get('/api/menus', async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT * FROM messages ORDER BY created_at ASC'
+      'SELECT * FROM menus ORDER BY created_at ASC'
     );
-
     res.json(result.rows);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'メッセージの取得に失敗しました' });
+    res.status(500).json({ error: 'メニュー取得に失敗しました' });
   }
 });
 
-// POST：メッセージを追加
-app.post('/api/messages', async (req, res) => {
+app.post('/api/menus', async (req, res) => {
   try {
-    const { username, text } = req.body;
+    const { menu_name, price, comment } = req.body;
 
     const result = await pool.query(
-      'INSERT INTO messages (username, text) VALUES ($1, $2) RETURNING *',
-      [username, text]
+      'INSERT INTO menus (menu_name, price, comment) VALUES ($1, $2, $3) RETURNING *',
+      [menu_name, price, comment]
     );
 
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'メッセージの追加に失敗しました' });
+    res.status(500).json({ error: 'メニュー追加に失敗しました' });
   }
 });
 
-app.listen(process.env.PORT || 3000, () => {
-  console.log(`サーバが起動しました:http://localhost:${process.env.PORT || 3000}`);
+app.listen(process.env.PORT || 3037, () => {
+  console.log(`サーバが起動しました:http://localhost:${process.env.PORT || 3037}`);
 });

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>学食メニュー</title>
+</head>
+<body>
+  <h1>学食メニュー</h1>
+
+  <input id="menu_name" placeholder="メニュー名">
+  <input id="price" placeholder="値段">
+  <input id="comment" placeholder="感想">
+  <button onclick="addMenu()">追加</button>
+
+  <ul id="menus"></ul>
+
+  <script>
+    async function getMenus() {
+      const res = await fetch('/api/menus');
+      const data = await res.json();
+
+      const ul = document.getElementById('menus');
+      ul.innerHTML = '';
+
+      data.forEach(menu => {
+        const li = document.createElement('li');
+        li.textContent = `${menu.menu_name}：${menu.price}円　${menu.comment}`;
+        ul.appendChild(li);
+      });
+    }
+
+    async function addMenu() {
+      const menu_name = document.getElementById('menu_name').value;
+      const price = document.getElementById('price').value;
+      const comment = document.getElementById('comment').value;
+
+      await fetch('/api/menus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ menu_name, price, comment })
+      });
+
+      getMenus();
+    }
+
+    getMenus();
+  </script>
+</body>
+</html>
